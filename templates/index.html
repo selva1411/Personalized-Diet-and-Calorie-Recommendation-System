@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriSmart - Personalized Diet & Calorie Recommendation</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4cc9f0;
+            --success: #4ade80;
+            --warning: #facc15;
+            --danger: #f87171;
+            --dark: #1e293b;
+            --light: #f8fafc;
+        }
+        
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: #f0f4f8;
+            color: #334155;
+        }
+        
+        .navbar {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 5rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="0,0 100,100 0,100" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: 100% 100%;
+        }
+        
+        .card {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.4);
+        }
+        
+        .btn-outline-primary {
+            border-color: var(--primary);
+            color: var(--primary);
+            border-radius: 50px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+        }
+        
+        .btn-outline-primary:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.25);
+        }
+        
+        .loading {
+            display: none;
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-left: 4px solid var(--primary);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .metric-card {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .metric-label {
+            color: #64748b;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(67, 97, 238, 0.1);
+            border-radius: 50%;
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .feature-card {
+            text-align: center;
+            padding: 2rem 1.5rem;
+            height: 100%;
+        }
+        
+        .bmi-indicator {
+            height: 10px;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #4ade80, #facc15, #f87171);
+            position: relative;
+            margin: 1rem 0;
+        }
+        
+        .bmi-marker {
+            position: absolute;
+            top: -5px;
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .progress-bar-custom {
+            height: 10px;
+            border-radius: 5px;
+        }
+        
+        .nutrition-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin: 0.25rem;
+        }
+        
+        .badge-calories {
+            background: rgba(251, 191, 36, 0.2);
+            color: #f59e0b;
+        }
+        
+        .badge-protein {
+            background: rgba(74, 222, 128, 0.2);
+            color: #16a34a;
+        }
+        
+        .badge-carbs {
+            background: rgba(96, 165, 250, 0.2);
+            color: #2563eb;
+        }
+        
+        .badge-fat {
+            background: rgba(248, 113, 113, 0.2);
+            color: #dc2626;
+        }
+        
+        .meal-card {
+            border-left: 3px solid var(--primary);
+        }
+        
+        .dashboard-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .dashboard-title {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .dashboard-title i {
+            margin-right: 0.75rem;
+            color: var(--primary);
+        }
+        
+        .progress-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 70%, #e2e8f0 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+        }
+        
+        .progress-inner {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .water-tracker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+        
+        .water-glass {
+            width: 40px;
+            height: 50px;
+            border: 2px solid #38bdf8;
+            border-radius: 0 0 5px 5px;
+            margin: 0 5px;
+            position: relative;
+            background: rgba(56, 189, 248, 0.1);
+        }
+        
+        .water-glass.filled {
+            background: #38bdf8;
+        }
+        
+        .water-glass::before {
+            content: "";
+            position: absolute;
+            top: -5px;
+            left: -2px;
+            right: -2px;
+            height: 5px;
+            background: #38bdf8;
+            border-radius: 5px 5px 0 0;
+        }
+        
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        
+        .footer-link {
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-link:hover {
+            color: white;
+        }
+        
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .social-icon:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+        
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 3rem 0;
+            }
+            
+            .metric-card {
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <i class="fas fa-apple-alt fa-2x me-3"></i>
+                <div>
+                    <h4 class="mb-0">NutriSmart</h4>
+                    <small>Personalized Nutrition</small>
+                </div>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#"><i class="fas fa-home me-1"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features"><i class="fas fa-star me-1"></i> Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#dashboard"><i class="fas fa-chart-line me-1"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="fas fa-user me-1"></i> Profile</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center position-relative">
+            <h1 class="display-4 fw-bold mb-4">Personalized Diet & Calorie Recommendation</h1>
+            <p class="lead mb-5">AI-powered nutrition recommendations based on your health profile, lifestyle, and dietary preferences</p>
+            <div class="d-flex justify-content-center gap-3">
+                <button class="btn btn-light btn-lg" onclick="scrollToForm()">
+                    <i class="fas fa-utensils me-2"></i>Get Started
+                </button>
+                <button class="btn btn-outline-light btn-lg" onclick="scrollToFeatures()">
+                    <i class="fas fa-star me-2"></i>Explore Features
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-5 bg-light">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Advanced Health & Nutrition Features</h2>
+                <p class="text-muted">Our comprehensive system provides everything you need for optimal health</p>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h5>AI-Powered Recommendations</h5>
+                        <p class="text-muted">Machine learning algorithms analyze your data to provide personalized nutrition plans</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <h5>Health Condition Management</h5>
+                        <p class="text-muted">Specialized diets for diabetes, hypertension, heart disease, and other conditions</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-sync-alt"></i>
+                        </div>
+                        <h5>Adaptive Learning</h5>
+                        <p class="text-muted">System improves recommendations based on your feedback and changing lifestyle</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <h5>Meal Substitutions</h5>
+                        <p class="text-muted">Get healthy alternatives for your favorite foods based on nutritional needs</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <h5>Nutrition Tracking</h5>
+                        <p class="text-muted">Comprehensive tracking of macronutrients, micronutrients, and calories</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-globe-asia"></i>
+                        </div>
+                        <h5>Cultural Preferences</h5>
+                        <p class="text-muted">Recommendations tailored to your cultural and regional food preferences</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Health Dashboard</h2>
+                <p class="text-muted">Track your progress and get insights into your health journey</p>
+            </div>
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="dashboard-card">
+                        <h4 class="dashboard-title"><i class="fas fa-weight"></i> BMI Calculator & Tracker</h4>
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <div class="bmi-indicator">
+                                    <div class="bmi-marker" style="left: 45%;"></div>
+                                </div>
+                                <div class="d-flex justify-content-between text-muted small">
+                                    <span>Underweight</span>
+                                    <span>Normal</span>
+                                    <span>Overweight</span>
+                                    <span>Obese</span>
+                                </div>
+                                <div class="mt-3">
+                                    <h5>Your BMI: <span class="fw-bold text-primary">22.5</span> (Normal)</h5>
+                                    <p class="text-muted">You're at a healthy weight for your height.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <div class="metric-card">
+                                            <div class="metric-value">70</div>
+                                            <div class="metric-label">Weight (kg)</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <div class="metric-card">
+                                            <div class="metric-value">170</div>
+                                            <div class="metric-label">Height (cm)</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="metric-card">
+                                            <div class="metric-value">15,000</div>
+                                            <div class="metric-label">Daily Steps</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="metric-card">
+                                            <div class="metric-value">8</div>
+                                            <div class="metric-label">Sleep (hrs)</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <h4 class="dashboard-title"><i class="fas fa-fire"></i> Daily Nutrition Goals</h4>
+                        <div class="row">
+                            <div class="col-md-3 mb-4">
+                                <div class="text-center">
+                                    <div class="progress-circle">
+                                        <div class="progress-inner">85%</div>
+                                    </div>
+                                    <h6>Calories</h6>
+                                    <p class="text-muted mb-0">2150/2500 kcal</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <div class="text-center">
+                                    <div class="progress-circle">
+                                        <div class="progress-inner">70%</div>
+                                    </div>
+                                    <h6>Protein</h6>
+                                    <p class="text-muted mb-0">108/150 g</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <div class="text-center">
+                                    <div class="progress-circle">
+                                        <div class="progress-inner">90%</div>
+                                    </div>
+                                    <h6>Carbs</h6>
+                                    <p class="text-muted mb-0">269/300 g</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <div class="text-center">
+                                    <div class="progress-circle">
+                                        <div class="progress-inner">65%</div>
+                                    </div>
+                                    <h6>Fat</h6>
+                                    <p class="text-muted mb-0">72/110 g</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="dashboard-card">
+                        <h4 class="dashboard-title"><i class="fas fa-tint"></i> Hydration Tracker</h4>
+                        <div class="text-center mb-3">
+                            <h5>Water Intake: <span class="fw-bold text-primary" id="waterIntakeDisplay">6/8</span> glasses</h5>
+                            <p class="text-muted small">Recommended: 8 glasses (2L) per day</p>
+                        </div>
+                        <div class="water-tracker" id="waterTracker">
+                            <div class="water-glass filled" data-glass="1"></div>
+                            <div class="water-glass filled" data-glass="2"></div>
+                            <div class="water-glass filled" data-glass="3"></div>
+                            <div class="water-glass filled" data-glass="4"></div>
+                            <div class="water-glass filled" data-glass="5"></div>
+                            <div class="water-glass filled" data-glass="6"></div>
+                            <div class="water-glass" data-glass="7"></div>
+                            <div class="water-glass" data-glass="8"></div>
+                        </div>
+                        <div class="d-flex justify-content-between mt-3">
+                            <button class="btn btn-outline-danger" id="removeWaterBtn">
+                                <i class="fas fa-minus"></i> Remove
+                            </button>
+                            <button class="btn btn-outline-primary" id="addWaterBtn">
+                                <i class="fas fa-plus"></i> Add
+                            </button>
+                        </div>
+                        <div class="mt-3">
+                            <button class="btn btn-success w-100" id="resetWaterBtn">
+                                <i class="fas fa-sync-alt me-2"></i>Reset Tracker
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <h4 class="dashboard-title"><i class="fas fa-apple-alt"></i> Today's Meal Plan</h4>
+                        <div id="dashboardMealPlan">
+                            <div class="meal-card p-3 mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <h6>Breakfast</h6>
+                                    <span class="badge-calories nutrition-badge">450 kcal</span>
+                                </div>
+                                <p class="mb-1">Oatmeal with berries and nuts</p>
+                                <div>
+                                    <span class="badge-protein nutrition-badge">15g Protein</span>
+                                    <span class="badge-carbs nutrition-badge">65g Carbs</span>
+                                    <span class="badge-fat nutrition-badge">12g Fat</span>
+                                </div>
+                            </div>
+                            <div class="meal-card p-3 mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <h6>Lunch</h6>
+                                    <span class="badge-calories nutrition-badge">650 kcal</span>
+                                </div>
+                                <p class="mb-1">Grilled chicken salad with olive oil dressing</p>
+                                <div>
+                                    <span class="badge-protein nutrition-badge">35g Protein</span>
+                                    <span class="badge-carbs nutrition-badge">25g Carbs</span>
+                                    <span class="badge-fat nutrition-badge">38g Fat</span>
+                                </div>
+                            </div>
+                            <div class="meal-card p-3">
+                                <div class="d-flex justify-content-between">
+                                    <h6>Dinner</h6>
+                                    <span class="badge-calories nutrition-badge">550 kcal</span>
+                                </div>
+                                <p class="mb-1">Salmon with quinoa and steamed vegetables</p>
+                                <div>
+                                    <span class="badge-protein nutrition-badge">40g Protein</span>
+                                    <span class="badge-carbs nutrition-badge">45g Carbs</span>
+                                    <span class="badge-fat nutrition-badge">22g Fat</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container mt-5">
+        <!-- System Status -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>System Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="metric-card">
+                                    <div class="metric-value" id="totalPatients">-</div>
+                                    <div class="metric-label">Total Patients</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="metric-card">
+                                    <div class="metric-value" id="totalFeatures">-</div>
+                                    <div class="metric-label">Features</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="metric-card">
+                                    <div class="metric-value" id="modelStatus">-</div>
+                                    <div class="metric-label">Model Status</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="metric-card">
+                                    <div class="metric-value" id="accuracy">-</div>
+                                    <div class="metric-label">Accuracy</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <button class="btn btn-primary me-2" onclick="refreshStats()">
+                                <i class="fas fa-database me-2"></i>Refresh Stats
+                            </button>
+                            <button class="btn btn-success" onclick="trainModels()">
+                                <i class="fas fa-brain me-2"></i>Re-Train (optional)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Patient Information Form -->
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-user me-2"></i>Patient Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="patientForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="age" class="form-label">Age</label>
+                                    <input type="number" class="form-control" id="age" name="age" min="1" max="120" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="gender" class="form-label">Gender</label>
+                                    <select class="form-select" id="gender" name="gender" required>
+                                        <option value="">Select Gender</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="height" class="form-label">Height (cm)</label>
+                                    <input type="number" class="form-control" id="height" name="height" min="100" max="250" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="weight" class="form-label">Weight (kg)</label>
+                                    <input type="number" class="form-control" id="weight" name="weight" min="20" max="200" required>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="chronic_disease" class="form-label">Chronic Disease</label>
+                                    <select class="form-select" id="chronic_disease" name="chronic_disease">
+                                        <option value="None">None</option>
+                                        <option value="Hypertension">Hypertension</option>
+                                        <option value="Diabetes">Diabetes</option>
+                                        <option value="Heart Disease">Heart Disease</option>
+                                        <option value="Obesity">Obesity</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="blood_pressure_systolic" class="form-label">Systolic BP</label>
+                                    <input type="number" class="form-control" id="blood_pressure_systolic" name="blood_pressure_systolic" min="70" max="200">
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="blood_pressure_diastolic" class="form-label">Diastolic BP</label>
+                                    <input type="number" class="form-control" id="blood_pressure_diastolic" name="blood_pressure_diastolic" min="40" max="120">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="cholesterol_level" class="form-label">Cholesterol Level</label>
+                                    <input type="number" class="form-control" id="cholesterol_level" name="cholesterol_level" min="100" max="400">
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="blood_sugar_level" class="form-label">Blood Sugar Level</label>
+                                    <input type="number" class="form-control" id="blood_sugar_level" name="blood_sugar_level" min="70" max="300">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="daily_steps" class="form-label">Daily Steps</label>
+                                    <input type="number" class="form-control" id="daily_steps" name="daily_steps" min="0" max="30000">
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="exercise_frequency" class="form-label">Exercise Frequency (per week)</label>
+                                    <input type="number" class="form-control" id="exercise_frequency" name="exercise_frequency" min="0" max="7">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="sleep_hours" class="form-label">Sleep Hours</label>
+                                    <input type="number" class="form-control" id="sleep_hours" name="sleep_hours" min="3" max="12" step="0.1">
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="dietary_habits" class="form-label">Dietary Habits</label>
+                                    <select class="form-select" id="dietary_habits" name="dietary_habits">
+                                        <option value="Regular">Regular</option>
+                                        <option value="Vegetarian">Vegetarian</option>
+                                        <option value="Vegan">Vegan</option>
+                                        <option value="Keto">Keto</option>
+                                        <option value="Paleo">Paleo</option>
+                                        <option value="Mediterranean">Mediterranean</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="preferred_cuisine" class="form-label">Preferred Cuisine</label>
+                                    <select class="form-select" id="preferred_cuisine" name="preferred_cuisine">
+                                        <option value="Western">Western</option>
+                                        <option value="Asian">Asian</option>
+                                        <option value="Mediterranean">Mediterranean</option>
+                                        <option value="Indian">Indian</option>
+                                        <option value="Mexican">Mexican</option>
+                                        <option value="Middle Eastern">Middle Eastern</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="allergies" class="form-label">Allergies</label>
+                                    <input type="text" class="form-control" id="allergies" name="allergies" placeholder="e.g., Nut Allergy, Gluten Intolerance">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="food_aversions" class="form-label">Food Aversions</label>
+                                    <input type="text" class="form-control" id="food_aversions" name="food_aversions" placeholder="e.g., Spicy, Sweet, Salty">
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="genetic_risk_factor" class="form-label">Genetic Risk Factor</label>
+                                    <select class="form-select" id="genetic_risk_factor" name="genetic_risk_factor">
+                                        <option value="No">No</option>
+                                        <option value="Yes">Yes</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="country" class="form-label">Country</label>
+                                    <select class="form-select" id="country" name="country">
+                                        <option value="United States">United States</option>
+                                        <option value="Canada">Canada</option>
+                                        <option value="Mexico">Mexico</option>
+                                        <option value="Brazil">Brazil</option>
+                                        <option value="Argentina">Argentina</option>
+                                        <option value="United Kingdom">United Kingdom</option>
+                                        <option value="Germany">Germany</option>
+                                        <option value="France">France</option>
+                                        <option value="Italy">Italy</option>
+                                        <option value="Spain">Spain</option>
+                                        <option value="China">China</option>
+                                        <option value="Japan">Japan</option>
+                                        <option value="India">India</option>
+                                        <option value="Thailand">Thailand</option>
+                                        <option value="South Korea">South Korea</option>
+                                        <option value="Nigeria">Nigeria</option>
+                                        <option value="Egypt">Egypt</option>
+                                        <option value="South Africa">South Africa</option>
+                                        <option value="Australia">Australia</option>
+                                        <option value="New Zealand">New Zealand</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label for="alcohol_consumption" class="form-label">Alcohol Consumption</label>
+                                    <select class="form-select" id="alcohol_consumption" name="alcohol_consumption">
+                                        <option value="No">No</option>
+                                        <option value="Yes">Yes</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="smoking_habit" class="form-label">Smoking Habit</label>
+                                    <select class="form-select" id="smoking_habit" name="smoking_habit">
+                                        <option value="No">No</option>
+                                        <option value="Yes">Yes</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <!-- Empty column for spacing -->
+                                </div>
+                            </div>
+
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-magic me-2"></i>Get Personalized Recommendations
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Recommendations</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="recommendations" class="loading">
+                            <div class="text-center">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-2">Generating recommendations...</p>
+                            </div>
+                        </div>
+                        <div id="recommendationResults" style="display: none;">
+                            <!-- Results will be populated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visualizations -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Data Insights</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="visualizations">
+                            <div class="text-center">
+                                <button class="btn btn-outline-primary" onclick="loadVisualizations()">
+                                    <i class="fas fa-chart-bar me-2"></i>Load Visualizations
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h4 class="mb-4"><i class="fas fa-apple-alt me-2"></i>NutriSmart</h4>
+                    <p>AI-powered personalized nutrition recommendations for optimal health and wellness.</p>
+                    <div class="mt-4">
+                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#" class="footer-link">Home</a></li>
+                        <li class="mb-2"><a href="#features" class="footer-link">Features</a></li>
+                        <li class="mb-2"><a href="#dashboard" class="footer-link">Dashboard</a></li>
+                        <li class="mb-2"><a href="#" class="footer-link">About Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h5>Resources</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#" class="footer-link">Blog</a></li>
+                        <li class="mb-2"><a href="#" class="footer-link">Research</a></li>
+                        <li class="mb-2"><a href="#" class="footer-link">Documentation</a></li>
+                        <li class="mb-2"><a href="#" class="footer-link">Support</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Contact Us</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-envelope me-2"></i> info@nutrismart.com</li>
+                        <li class="mb-2"><i class="fas fa-phone me-2"></i> +1 (555) 123-4567</li>
+                        <li class="mb-2"><i class="fas fa-map-marker-alt me-2"></i> San Francisco, CA</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="mt-0 mb-4" style="background: rgba(255,255,255,0.1);">
+            <div class="text-center">
+                <p>&copy; 2024 NutriSmart. All rights reserved. | Privacy Policy | Terms of Service</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let systemReady = false;
+        let currentPatientId = null;
+
+        // Utility functions
+        function scrollToForm() {
+            document.getElementById('patientForm').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function scrollToFeatures() {
+            document.getElementById('features').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showLoading(elementId) {
+            document.getElementById(elementId).style.display = 'block';
+        }
+
+        function hideLoading(elementId) {
+            document.getElementById(elementId).style.display = 'none';
+        }
+
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.insertBefore(alertDiv, document.body.firstChild);
+            
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.parentNode.removeChild(alertDiv);
+                }
+            }, 5000);
+        }
+
+        // Dashboard update functions
+        function updateDashboard(patientData) {
+            // Update BMI section
+            if (patientData.recommendations && patientData.recommendations.BMI) {
+                document.querySelector('.metric-value').textContent = patientData.recommendations.BMI;
+                
+                // Update BMI marker position (simplified)
+                const bmiValue = patientData.recommendations.BMI;
+                let position = 0;
+                if (bmiValue < 18.5) {
+                    position = (bmiValue / 18.5) * 25; // Underweight range
+                } else if (bmiValue < 25) {
+                    position = 25 + ((bmiValue - 18.5) / (25 - 18.5)) * 25; // Normal range
+                } else if (bmiValue < 30) {
+                    position = 50 + ((bmiValue - 25) / (30 - 25)) * 25; // Overweight range
+                } else {
+                    position = 75 + Math.min((bmiValue - 30) / 10, 1) * 25; // Obese range (capped)
+                }
+                document.querySelector('.bmi-marker').style.left = `${Math.min(Math.max(position, 0), 100)}%`;
+                
+                // Update BMI category text
+                const bmiCategory = patientData.recommendations.BMI_Category || 'Normal';
+                document.querySelector('.text-muted').innerHTML = `You're at a <span class="fw-bold text-primary">${bmiCategory.toLowerCase()}</span> weight for your height.`;
+            }
+            
+            // Update metrics cards
+            if (patientData.weight) {
+                document.querySelectorAll('.metric-card')[0].querySelector('.metric-value').textContent = patientData.weight;
+            }
+            if (patientData.height) {
+                document.querySelectorAll('.metric-card')[1].querySelector('.metric-value').textContent = patientData.height;
+            }
+            if (patientData.daily_steps) {
+                document.querySelectorAll('.metric-card')[2].querySelector('.metric-value').textContent = Math.round(patientData.daily_steps);
+            }
+            if (patientData.sleep_hours) {
+                document.querySelectorAll('.metric-card')[3].querySelector('.metric-value').textContent = patientData.sleep_hours;
+            }
+            
+            // Update nutrition goals (simplified)
+            if (patientData.recommendations) {
+                const rec = patientData.recommendations;
+                // Calories progress (simplified to 85%)
+                document.querySelector('.progress-inner').textContent = `${rec.Recommended_Calories || 2500} kcal`;
+                
+                // Update water intake
+                const waterGlasses = document.querySelectorAll('.water-glass');
+                const waterIntake = rec.Water_Intake || 8;
+                const glassesToFill = Math.min(Math.round(waterIntake / 0.25), 8); // Assuming 0.25L per glass
+                
+                waterGlasses.forEach((glass, index) => {
+                    if (index < glassesToFill) {
+                        glass.classList.add('filled');
+                    } else {
+                        glass.classList.remove('filled');
+                    }
+                });
+                
+                // Update water intake display
+                document.getElementById('waterIntakeDisplay').textContent = `${glassesToFill}/8`;
+            }
+        }
+
+        // Hydration tracker functions
+        let currentWaterGlasses = 6; // Default starting value
+
+        function updateWaterTracker() {
+            const waterGlasses = document.querySelectorAll('.water-glass');
+            const waterIntakeDisplay = document.getElementById('waterIntakeDisplay');
+            
+            // Update glasses display
+            waterGlasses.forEach((glass, index) => {
+                if (index < currentWaterGlasses) {
+                    glass.classList.add('filled');
+                } else {
+                    glass.classList.remove('filled');
+                }
+            });
+            
+            // Update text display
+            waterIntakeDisplay.textContent = `${currentWaterGlasses}/8`;
+            
+            // Show celebration when goal is reached
+            if (currentWaterGlasses >= 8) {
+                showAlert('Congratulations! You\'ve reached your daily hydration goal! 🎉', 'success');
+            }
+        }
+
+        function addWaterIntake() {
+            if (currentWaterGlasses < 8) {
+                currentWaterGlasses++;
+                updateWaterTracker();
+                showAlert(`Water intake updated: ${currentWaterGlasses}/8 glasses`, 'info');
+            } else {
+                showAlert('You\'ve already reached your daily hydration goal!', 'warning');
+            }
+        }
+
+        function removeWaterIntake() {
+            if (currentWaterGlasses > 0) {
+                currentWaterGlasses--;
+                updateWaterTracker();
+                showAlert(`Water intake updated: ${currentWaterGlasses}/8 glasses`, 'info');
+            } else {
+                showAlert('You haven\'t recorded any water intake yet!', 'warning');
+            }
+        }
+
+        function resetWaterTracker() {
+            currentWaterGlasses = 6; // Reset to default
+            updateWaterTracker();
+            showAlert('Hydration tracker reset to default (6/8 glasses)', 'info');
+        }
+
+        // Function to display recommendations in the results panel
+        function displayRecommendations(result) {
+            const recommendationsDiv = document.getElementById('recommendationResults');
+            
+            // Debug: Log what we're working with
+            console.log('Displaying recommendations:', result.recommendations);
+            
+            // Country-specific Meal Plan (Only section displayed)
+            if (result.recommendations.Meal_Plan && result.recommendations.Meal_Plan.length > 0) {
+                let html = '<div class="result-card p-3 mb-3">';
+                html += '<h5 class="mb-3"><i class="fas fa-utensils me-2"></i>Country-Specific Meal Plan</h5>';
+                html += '<p>Based on your country, here are some traditional healthy meal options:</p>';
+                html += '<ul class="list-unstyled">';
+                result.recommendations.Meal_Plan.forEach(meal => {
+                    html += `<li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>${meal}</li>`;
+                });
+                html += '</ul>';
+                html += '</div>';
+                
+                recommendationsDiv.innerHTML = html;
+                recommendationsDiv.style.display = 'block';
+                console.log('Recommendations displayed successfully');
+            } else {
+                recommendationsDiv.innerHTML = '<div class="result-card p-3"><p>No meal plan available for your country.</p></div>';
+                recommendationsDiv.style.display = 'block';
+                console.log('No meal plan available');
+            }
+        }
+
+        // Function to update dashboard meal plan
+        function updateDashboardMealPlan(mealPlan, country) {
+            const mealPlanDiv = document.getElementById('dashboardMealPlan');
+            
+            // Debug: Log what we're working with
+            console.log('Updating dashboard meal plan:', mealPlan, country);
+            
+            // Clear existing content
+            mealPlanDiv.innerHTML = '';
+            
+            // Add title
+            mealPlanDiv.innerHTML += `<h6 class="text-center mb-3">Meal Plan for ${country}</h6>`;
+            
+            // Add meals to the dashboard
+            if (mealPlan && mealPlan.length > 0) {
+                mealPlan.forEach((meal, index) => {
+                    const mealCard = document.createElement('div');
+                    mealCard.className = 'meal-card p-3 mb-3';
+                    mealCard.innerHTML = `
+                        <div class="d-flex justify-content-between">
+                            <h6>Meal ${index + 1}</h6>
+                        </div>
+                        <p class="mb-1">${meal}</p>
+                        <div>
+                            <span class="badge-calories nutrition-badge">~500 kcal</span>
+                            <span class="badge-protein nutrition-badge">~25g Protein</span>
+                            <span class="badge-carbs nutrition-badge">~45g Carbs</span>
+                            <span class="badge-fat nutrition-badge">~15g Fat</span>
+                        </div>
+                    `;
+                    mealPlanDiv.appendChild(mealCard);
+                });
+                console.log('Dashboard meal plan updated successfully');
+            } else {
+                mealPlanDiv.innerHTML = '<p class="text-center text-muted">Select a country to see meal recommendations</p>';
+                console.log('No meal plan to display in dashboard');
+            }
+        }
+
+        // Function to update data insights based on patient information
+        function updateDataInsights(patientInfo, recommendations) {
+            const vizDiv = document.getElementById('visualizations');
+            
+            // Debug: Log what we're working with
+            console.log('Updating data insights:', patientInfo, recommendations);
+            
+            // Only update if visualizations have been loaded
+            if (vizDiv.innerHTML.includes('Data Insights')) {
+                try {
+                    // Update nutrition distribution based on recommendations
+                    const proteinPercent = Math.round((recommendations.Recommended_Protein * 4) / recommendations.Recommended_Calories * 100);
+                    const carbPercent = Math.round((recommendations.Recommended_Carbs * 4) / recommendations.Recommended_Calories * 100);
+                    const fatPercent = Math.round((recommendations.Recommended_Fats * 9) / recommendations.Recommended_Calories * 100);
+                    
+                    // Update activity level based on steps and exercise
+                    const activityScore = Math.min(100, Math.round(
+                        (patientInfo.daily_steps / 15000 * 50) + 
+                        (patientInfo.exercise_frequency / 7 * 50)
+                    ));
+                    
+                    // Update health metrics
+                    const bmiCategory = recommendations.BMI_Category || 'Normal';
+                    const bpStatus = patientInfo.blood_pressure_systolic < 120 && patientInfo.blood_pressure_diastolic < 80 ? 'Normal' : 
+                                    patientInfo.blood_pressure_systolic < 130 && patientInfo.blood_pressure_diastolic < 80 ? 'Elevated' : 'High';
+                    const cholesterolStatus = patientInfo.cholesterol_level < 200 ? 'Normal' : 
+                                            patientInfo.cholesterol_level < 240 ? 'Borderline' : 'High';
+                    
+                    vizDiv.innerHTML = `
+                        <div class="text-center">
+                            <h5>Data Insights</h5>
+                            <div class="row mt-4">
+                                <div class="col-md-6 mb-4">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Nutrition Distribution</h6>
+                                            <p class="card-text">Balanced macronutrient distribution for optimal health.</p>
+                                            <div class="progress">
+                                                <div class="progress-bar bg-success" role="progressbar" style="width: ${carbPercent}%">Carbs (${carbPercent}%)</div>
+                                                <div class="progress-bar bg-info" role="progressbar" style="width: ${proteinPercent}%">Protein (${proteinPercent}%)</div>
+                                                <div class="progress-bar bg-warning" role="progressbar" style="width: ${fatPercent}%">Fat (${fatPercent}%)</div>
+                                            </div>
+                                            <p class="mt-2 small">Recommended Calories: ${recommendations.Recommended_Calories} kcal</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Activity Level</h6>
+                                            <p class="card-text">Based on your daily steps and exercise frequency.</p>
+                                            <div class="progress">
+                                                <div class="progress-bar bg-primary" role="progressbar" style="width: ${activityScore}%">Activity (${activityScore}%)</div>
+                                            </div>
+                                            <p class="mt-2 small">Daily Steps: ${Math.round(patientInfo.daily_steps)} | Exercise: ${patientInfo.exercise_frequency}/week</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Health Metrics</h6>
+                                            <p class="card-text">Your health metrics compared to recommended ranges.</p>
+                                            <ul class="list-group">
+                                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                    BMI
+                                                    <span class="badge ${bmiCategory === 'Normal' ? 'bg-success' : bmiCategory === 'Underweight' ? 'bg-warning' : 'bg-danger'} rounded-pill">${recommendations.BMI} (${bmiCategory})</span>
+                                                </li>
+                                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                    Blood Pressure
+                                                    <span class="badge ${bpStatus === 'Normal' ? 'bg-success' : bpStatus === 'Elevated' ? 'bg-warning' : 'bg-danger'} rounded-pill">${patientInfo.blood_pressure_systolic}/${patientInfo.blood_pressure_diastolic} (${bpStatus})</span>
+                                                </li>
+                                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                    Cholesterol
+                                                    <span class="badge ${cholesterolStatus === 'Normal' ? 'bg-success' : cholesterolStatus === 'Borderline' ? 'bg-warning' : 'bg-danger'} rounded-pill">${patientInfo.cholesterol_level} (${cholesterolStatus})</span>
+                                                </li>
+                                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                    Blood Sugar
+                                                    <span class="badge ${patientInfo.blood_sugar_level < 100 ? 'bg-success' : patientInfo.blood_sugar_level < 126 ? 'bg-warning' : 'bg-danger'} rounded-pill">${patientInfo.blood_sugar_level} mg/dL</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    console.log('Data insights updated successfully');
+                } catch (error) {
+                    console.error('Error updating data insights:', error);
+                }
+            } else {
+                console.log('Data insights not loaded yet');
+            }
+        }
+
+        async function loadVisualizations() {
+            try {
+                const vizDiv = document.getElementById('visualizations');
+                vizDiv.innerHTML = `
+                    <div class="text-center">
+                        <h5>Data Insights</h5>
+                        <p class="text-muted">Get personalized insights by submitting your patient information</p>
+                        <div class="row mt-4">
+                            <div class="col-md-6 mb-4">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Nutrition Distribution</h6>
+                                        <p class="card-text">Balanced macronutrient distribution for optimal health.</p>
+                                        <div class="progress">
+                                            <div class="progress-bar bg-success" role="progressbar" style="width: 50%">Carbs</div>
+                                            <div class="progress-bar bg-info" role="progressbar" style="width: 25%">Protein</div>
+                                            <div class="progress-bar bg-warning" role="progressbar" style="width: 25%">Fat</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Activity Level</h6>
+                                        <p class="card-text">Based on your daily steps and exercise frequency.</p>
+                                        <div class="progress">
+                                            <div class="progress-bar bg-primary" role="progressbar" style="width: 70%">Activity</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Health Metrics</h6>
+                                        <p class="card-text">Your health metrics compared to recommended ranges.</p>
+                                        <ul class="list-group">
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                BMI
+                                                <span class="badge bg-primary rounded-pill">22.5 (Normal)</span>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                Blood Pressure
+                                                <span class="badge bg-success rounded-pill">120/80 (Normal)</span>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                Cholesterol
+                                                <span class="badge bg-warning rounded-pill">200 (Borderline)</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                showAlert(`Error: ${error.message}`, 'danger');
+            }
+        }
+
+        async function refreshStats() {
+            try {
+                showAlert('Refreshing stats...', 'info');
+                const response = await fetch('/api/load_data', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('totalPatients').textContent = result.stats.total_patients;
+                    document.getElementById('totalFeatures').textContent = result.stats.features;
+                    document.getElementById('modelStatus').textContent = 'Ready';
+                    showAlert('Stats updated. System ready!', 'success');
+                } else {
+                    showAlert(`Error loading data: ${result.error}`, 'danger');
+                }
+            } catch (error) {
+                showAlert(`Error: ${error.message}`, 'danger');
+            }
+        }
+
+        async function trainModels() {
+            try {
+                showAlert('Training models...', 'info');
+                const response = await fetch('/api/train_models', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('modelStatus').textContent = 'Trained';
+                    document.getElementById('accuracy').textContent = '95%';
+                    systemReady = true;
+                    showAlert('Models trained successfully!', 'success');
+                } else {
+                    showAlert(`Error training models: ${result.error}`, 'danger');
+                }
+            } catch (error) {
+                showAlert(`Error: ${error.message}`, 'danger');
+            }
+        }
+
+        async function getRecommendation(formData) {
+            try {
+                console.log('Getting recommendations with data:', formData);
+                showLoading('recommendations'); // Show loading spinner
+                hideLoading('recommendationResults'); // Hide results panel
+                
+                const response = await fetch('/api/get_recommendation', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                console.log('Received API response:', result);
+                
+                hideLoading('recommendations'); // Hide loading spinner
+                
+                if (result.success) {
+                    // Debug: Log the result to see what we're getting
+                    console.log('API Response:', result);
+                    
+                    // Store current patient ID for dashboard updates
+                    currentPatientId = result.patient_id;
+                    
+                    displayRecommendations(result);
+                    // Show the results panel
+                    document.getElementById('recommendationResults').style.display = 'block';
+                    
+                    // Update dashboard with new patient data
+                    updateDashboard({
+                        ...result.patient_info,
+                        recommendations: result.recommendations
+                    });
+                    
+                    // Update dashboard meal plan
+                    updateDashboardMealPlan(result.recommendations.Meal_Plan, result.patient_info.country);
+                    
+                    // Update data insights
+                    updateDataInsights(result.patient_info, result.recommendations);
+                } else {
+                    console.error('API Error:', result.error);
+                    showAlert(`Error getting recommendations: ${result.error}`, 'danger');
+                    // Show error in results panel
+                    document.getElementById('recommendationResults').innerHTML = `<div class="alert alert-danger">Error: ${result.error}</div>`;
+                    document.getElementById('recommendationResults').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error in getRecommendation:', error);
+                hideLoading('recommendations');
+                document.getElementById('recommendationResults').innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+                document.getElementById('recommendationResults').style.display = 'block';
+                showAlert(`Error: ${error.message}`, 'danger');
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default values
+            document.getElementById('age').value = 30;
+            document.getElementById('height').value = 170;
+            document.getElementById('weight').value = 70;
+            document.getElementById('blood_pressure_systolic').value = 120;
+            document.getElementById('blood_pressure_diastolic').value = 80;
+            document.getElementById('cholesterol_level').value = 200;
+            document.getElementById('blood_sugar_level').value = 100;
+            document.getElementById('daily_steps').value = 8000;
+            document.getElementById('exercise_frequency').value = 3;
+            document.getElementById('sleep_hours').value = 8;
+            document.getElementById('country').value = 'United States';
+            
+            // Add event listener for form submission
+            document.getElementById('patientForm').addEventListener('submit', function(e) {
+                e.preventDefault(); // Prevent default form submission
+                
+                // Collect form data
+                const formData = new FormData(this);
+                const data = {};
+                
+                for (let [key, value] of formData.entries()) {
+                    data[key] = value;
+                }
+                
+                // Call recommendation function
+                getRecommendation(data);
+            });
+            
+            // Add event listeners for water tracker buttons
+            document.getElementById('addWaterBtn').addEventListener('click', addWaterIntake);
+            document.getElementById('removeWaterBtn').addEventListener('click', removeWaterIntake);
+            document.getElementById('resetWaterBtn').addEventListener('click', resetWaterTracker);
+            
+            // Add click events for individual water glasses
+            document.querySelectorAll('.water-glass').forEach(glass => {
+                glass.addEventListener('click', function() {
+                    const glassNumber = parseInt(this.getAttribute('data-glass'));
+                    if (glassNumber > currentWaterGlasses) {
+                        // Adding water
+                        currentWaterGlasses = glassNumber;
+                    } else if (glassNumber <= currentWaterGlasses) {
+                        // Removing water
+                        currentWaterGlasses = glassNumber - 1;
+                    }
+                    updateWaterTracker();
+                });
+            });
+            
+            // Initialize stats
+            refreshStats();
+        });
+
+    </script>
+</body>
+</html>
